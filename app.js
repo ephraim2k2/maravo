@@ -6,7 +6,7 @@
   'use strict';
 
   const STORAGE_KEYS = {
-    bag: 'maravo_bag_v2',
+    bag: 'maravo_bag_v3',
     measurements: 'maravo_measurements_v1',
     unit: 'maravo_unit_v1',
   };
@@ -21,7 +21,7 @@
       name: 'The Crimson Weave Complete Set',
       category: 'sets',
       fabricGroup: 'crimson',
-      price: 185000,
+      price: 60000,
       fabric: 'Textured Waffle-Weave Cotton · 340 GSM',
       image: 'images/issue04-01.jpg',
       alt: 'Full-length standing portrait of the Maravo crimson waffle-weave tunic, wide-leg trousers, and matching structured cap',
@@ -39,7 +39,7 @@
       name: 'Structured Crimson Cap & Tunic',
       category: 'headwear',
       fabricGroup: 'crimson',
-      price: 95000,
+      price: 60000,
       fabric: 'Textured Waffle-Weave Cotton · 340 GSM',
       image: 'images/issue04-02.jpg',
       alt: 'Close-up portrait showing the Maravo crimson textured tunic chest pocket, concealed placket, and matching structured cap',
@@ -57,7 +57,7 @@
       name: 'Concealed-Placket Kaftan Tunic',
       category: 'tops',
       fabricGroup: 'crimson',
-      price: 85000,
+      price: 60000,
       fabric: 'Heavy Textured Cotton Blend · 340 GSM',
       image: 'images/issue04-03.jpg',
       alt: 'Front standing view of the crimson textured Maravo kaftan tunic with wide elbow-length sleeves and clean chest pocket',
@@ -75,7 +75,7 @@
       name: 'Wide-Leg Lounge Tailored Set',
       category: 'sets',
       fabricGroup: 'crimson',
-      price: 155000,
+      price: 60000,
       fabric: 'Textured Waffle-Weave Cotton · 340 GSM',
       image: 'images/issue04-04.jpg',
       alt: 'Seated portrait showcasing the relaxed drape of the Maravo crimson two-piece tunic and wide-leg trousers',
@@ -93,7 +93,7 @@
       name: 'Side-Vent Wide Trousers',
       category: 'trousers',
       fabricGroup: 'crimson',
-      price: 65000,
+      price: 60000,
       fabric: 'Textured Waffle-Weave Cotton · 340 GSM',
       image: 'images/issue04-05.jpg',
       alt: 'Side profile full-length shot of the Maravo wide-leg crimson waffle-weave trousers and matching tunic',
@@ -111,7 +111,7 @@
       name: 'Draped Half-Sleeve Tunic (Profile)',
       category: 'tops',
       fabricGroup: 'ochre',
-      price: 90000,
+      price: 60000,
       fabric: 'Textured Waffle-Weave Cotton · 340 GSM',
       image: 'images/issue04-06.jpg',
       alt: 'Seated side profile showing the wide sleeve fall and side-slit tailoring of the crimson Maravo tunic',
@@ -380,7 +380,7 @@
         (p) => `
         <article class="product-card">
           <div class="product-card__media" data-open-product="${p.id}">
-            <img src="${p.image}" alt="${p.alt}" class="product-card__img" width="600" height="800" loading="lazy" />
+            <img src="${p.image}" alt="${p.alt}" class="product-card__img" width="900" height="1200" loading="lazy" decoding="async" />
             <button type="button" class="product-card__quick" data-open-product="${p.id}">
               Select &amp; Order
             </button>
@@ -716,21 +716,21 @@
       {
         productId: 'mrv-01',
         title: 'Crimson Red Set',
-        price: 185000,
+        price: 60000,
         image: 'images/hero-red.jpg',
         alt: 'Maravo Crimson Red bespoke three-piece set collage showing front, side, and back views',
       },
       {
         productId: 'mrv-01',
         title: 'Royal Blue Set',
-        price: 185000,
+        price: 60000,
         image: 'images/hero-blue.jpg',
         alt: 'Maravo Royal Blue bespoke three-piece set collage showing side, front, and back views',
       },
       {
         productId: 'mrv-01',
         title: 'Emerald Green Set',
-        price: 185000,
+        price: 60000,
         image: 'images/hero-green.jpg',
         alt: 'Maravo Emerald Green bespoke three-piece set collage showing seated and standing views',
       },
