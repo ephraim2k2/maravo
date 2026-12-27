@@ -1079,9 +1079,17 @@
         api.listAdmins(),
       ]);
       state.orders = orders;
-      state.products = products;
       state.messages = messages;
       state.admins = admins;
+
+      // One-time sync: if Firestore products collection is empty, seed the 6 real storefront outfits
+      if (!products.length && DEFAULT_PRODUCTS.length) {
+        await Promise.all(DEFAULT_PRODUCTS.map((p) => api.saveProduct({ ...p })));
+        state.products = await api.loadCollection('products');
+      } else {
+        state.products = products;
+      }
+
       if (settings) state.settings = { ...state.settings, ...settings };
       renderAll();
       renderAdmins();
