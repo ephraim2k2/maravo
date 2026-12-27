@@ -338,6 +338,15 @@
   /* ------------------------------------------------------------------------
      Product Rendering & Filtering
      ------------------------------------------------------------------------ */
+  function getProductTimestamp(p) {
+    const t = p?.updatedAt || p?.createdAt;
+    if (!t) return 0;
+    if (typeof t.toMillis === 'function') return t.toMillis();
+    if (typeof t.seconds === 'number') return t.seconds * 1000;
+    const ms = new Date(t).getTime();
+    return Number.isNaN(ms) ? 0 : ms;
+  }
+
   function getFilteredProducts() {
     let list = PRODUCTS.slice();
 
@@ -358,13 +367,17 @@
       list.sort((a, b) => a.price - b.price);
     } else if (state.sort === 'price-desc') {
       list.sort((a, b) => b.price - a.price);
+    } else {
+      // Newest products first
+      list.sort((a, b) => getProductTimestamp(b) - getProductTimestamp(a));
     }
 
     return list;
   }
 
   function renderProducts() {
-    const items = getFilteredProducts();
+    // Home page Latest Collection shows only the 6 most recent products
+    const items = getFilteredProducts().slice(0, 6);
 
     if (!items.length) {
       productGrid.innerHTML = `
