@@ -12,16 +12,23 @@ const AdminBackend = {
   services: null,
   user: null,
 
-  async isVerifiedAdmin(user) {
-    if (!user) return false;
+  async checkAdmin(user) {
+    if (!user) return { ok: false, reason: 'Not signed in.' };
     try {
       const tokenResult = await user.getIdTokenResult(true);
-      if (tokenResult?.claims?.admin === true) return true;
+      if (tokenResult?.claims?.admin === true) return { ok: true };
       const { db, fsMod } = this.services;
       const snap = await fsMod.getDoc(fsMod.doc(db, 'admins', user.uid));
-      return snap.exists();
-    } catch {
-      return false;
+      if (snap.exists()) return { ok: true };
+      return { ok: false, reason: `No admin record found for UID ${user.uid}` };
+    } catch (err) {
+      console.error('Admin verification error:', err);
+      return {
+        ok: false,
+        reason: err?.code === 'permission-denied'
+          ? `Access denied: UID ${user.uid} is not listed in Firestore /admins.`
+          : `Verification error (${err?.code || 'unknown'}): ${err?.message || 'Check connection.'}`,
+      };
     }
   },
 
@@ -43,14 +50,14 @@ const AdminBackend = {
         return;
       }
 
-      const ok = await this.isVerifiedAdmin(user);
-      if (!ok) {
+      const check = await this.checkAdmin(user);
+      if (!check.ok) {
         await authMod.signOut(auth);
         this.user = null;
         onAuthChange?.({
           configured: true,
           user: null,
-          error: 'Access denied: this account does not have admin privileges.',
+          error: check.reason,
         });
         return;
       }
@@ -63,10 +70,10 @@ const AdminBackend = {
   async signIn(email, password) {
     const { auth, authMod } = this.services;
     const cred = await authMod.signInWithEmailAndPassword(auth, email, password);
-    const ok = await this.isVerifiedAdmin(cred.user);
-    if (!ok) {
+    const check = await this.checkAdmin(cred.user);
+    if (!check.ok) {
       await authMod.signOut(auth);
-      throw new Error('Access denied: this account does not have admin privileges.');
+      throw new Error(check.reason);
     }
     return cred.user;
   },
