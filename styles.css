@@ -2948,6 +2948,127 @@ dialog::backdrop {
   }
 }
 
+/* ==========================================================================
+   Dedicated Shop Page (shop.html) & See All Button
+   ========================================================================== */
+.collection-more {
+  margin-top: 2.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.shop-hero {
+  background: var(--linen-elevated);
+  border-bottom: 1px solid var(--rule);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.shop-hero__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.shop-back {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 0.85rem;
+  transition: color 0.2s ease;
+}
+
+.shop-back:hover {
+  color: var(--crimson);
+}
+
+.shop-hero__title {
+  margin: 0;
+}
+
+.shop-hero__sub {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  max-width: 48ch;
+  margin: 0.85rem 0 0;
+}
+
+.shop-hero__count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--crimson);
+  padding: 6px 12px;
+  border: 1px solid var(--rule-strong);
+  background: var(--linen);
+}
+
+.shop-catalog {
+  padding-top: clamp(2.25rem, 4vw, 3.25rem);
+}
+
+.shop-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 2.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.shop-toolbar__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.shop-search {
+  background: var(--linen-elevated);
+  border: 1px solid var(--rule-strong);
+  padding: 8px 12px;
+  min-width: 220px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.shop-search:focus {
+  outline: none;
+  border-color: var(--crimson);
+  background: #FFFFFF;
+}
+
+@media (max-width: 760px) {
+  .shop-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shop-toolbar__right {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shop-search {
+    width: 100%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .collection-more .btn {
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

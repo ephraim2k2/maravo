@@ -6,6 +6,7 @@
     <title>MARAVO — Bespoke Menswear &amp; Made-to-Measure Clothing in Nigeria</title>
     <link rel="icon" type="image/png" href="images/favicon.png" />
     <link rel="apple-touch-icon" href="images/favicon.png" />
+    <link rel="preload" as="image" type="image/webp" href="images/hero-red.webp" fetchpriority="high" />
     <link rel="canonical" href="https://ephraim2k2.github.io/maravo/" />
     <meta
       name="description"
@@ -186,14 +187,17 @@
         </nav>
 
         <a href="#top" class="brand-mark" aria-label="Maravo Home">
-          <img
-            src="images/maravo-logo.png"
-            alt="Maravo Bespoke Clothing"
-            class="brand-mark__img"
-            width="640"
-            height="164"
-            decoding="async"
-          />
+          <picture>
+            <source srcset="images/maravo-logo.webp" type="image/webp" />
+            <img
+              src="images/maravo-logo.png"
+              alt="Maravo Bespoke Clothing"
+              class="brand-mark__img"
+              width="640"
+              height="164"
+              decoding="async"
+            />
+          </picture>
         </a>
 
         <div class="header-actions">
@@ -251,12 +255,12 @@
 
           <div class="hero__media hero__showcase">
             <img
-              src="images/hero-red.jpg"
+              src="images/hero-red.webp"
               alt="Maravo Crimson Red bespoke three-piece set collage showing front, side, and back views"
               class="hero__img hero__img--collage"
               id="hero-main-img"
-              width="1080"
-              height="1438"
+              width="1000"
+              height="1331"
               fetchpriority="high"
               decoding="async"
             />
@@ -267,13 +271,13 @@
 
             <div class="hero__thumbs" role="group" aria-label="Preview featured colorways">
               <button type="button" class="hero__thumb is-active" data-slide-idx="0" aria-label="Preview Crimson Red Set">
-                <img src="images/hero-red.jpg" alt="" width="52" height="68" decoding="async" />
+                <img src="images/hero-red-thumb.webp" alt="" width="52" height="68" decoding="async" />
               </button>
               <button type="button" class="hero__thumb" data-slide-idx="1" aria-label="Preview Royal Blue Set">
-                <img src="images/hero-blue.jpg" alt="" width="52" height="68" decoding="async" />
+                <img src="images/hero-blue-thumb.webp" alt="" width="52" height="68" decoding="async" />
               </button>
               <button type="button" class="hero__thumb" data-slide-idx="2" aria-label="Preview Emerald Green Set">
-                <img src="images/hero-green.jpg" alt="" width="52" height="68" decoding="async" />
+                <img src="images/hero-green-thumb.webp" alt="" width="52" height="68" decoding="async" />
               </button>
             </div>
           </div>
@@ -310,6 +314,10 @@
           </div>
 
           <div class="product-grid" id="product-grid"></div>
+
+          <div class="collection-more">
+            <a href="shop.html" class="btn btn--outline">See All Products →</a>
+          </div>
         </div>
       </section>
 
@@ -496,14 +504,17 @@
       <section class="atelier" id="atelier" aria-labelledby="atelier-heading">
         <div class="container atelier__grid">
           <figure class="atelier__media" style="margin: 0">
-            <img
-              src="images/atelier-table.jpg"
-              alt="Maravo cutting table with deep crimson fabric, brass tailor shears, chalk marks, and measuring tape"
-              width="1200"
-              height="675"
-              loading="lazy"
-              decoding="async"
-            />
+            <picture>
+              <source srcset="images/atelier-table.webp" type="image/webp" />
+              <img
+                src="images/atelier-table.jpg"
+                alt="Maravo cutting table with deep crimson fabric, brass tailor shears, chalk marks, and measuring tape"
+                width="1080"
+                height="608"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           </figure>
 
           <div>
@@ -558,15 +569,18 @@
           </div>
 
           <figure class="founder__media">
-            <img
-              src="images/maravo-hero.jpg"
-              alt="Founder and CEO of Maravo"
-              class="founder__img"
-              width="810"
-              height="1080"
-              loading="lazy"
-              decoding="async"
-            />
+            <picture>
+              <source srcset="images/maravo-hero.webp" type="image/webp" />
+              <img
+                src="images/maravo-hero.jpg"
+                alt="Founder and CEO of Maravo"
+                class="founder__img"
+                width="760"
+                height="1013"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
             <figcaption class="founder__caption">
               <span>Founder &amp; CEO</span>
               <span>Maravo Bespoke Clothing</span>
@@ -860,15 +874,18 @@
       <div class="container">
         <div class="footer__grid">
           <div>
-            <img
-              src="images/maravo-logo.png"
-              alt="Maravo Bespoke Clothing"
-              class="footer__logo"
-              width="640"
-              height="164"
-              loading="lazy"
-              decoding="async"
-            />
+            <picture>
+              <source srcset="images/maravo-logo.webp" type="image/webp" />
+              <img
+                src="images/maravo-logo.png"
+                alt="Maravo Bespoke Clothing"
+                class="footer__logo"
+                width="640"
+                height="164"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
             <p style="font-size: 14px; color: rgba(244,239,230,0.72); max-width: 30ch; margin: 0">
               Bespoke menswear tailored to your exact measurements. Clean cuts, quality fabrics, delivered to your door.
             </p>
@@ -877,10 +894,10 @@
           <div>
             <h3 class="footer__heading">Shop</h3>
             <ul class="footer__links">
-              <li><a href="#collection">All Outfits</a></li>
-              <li><a href="#collection">Two &amp; Three-Piece Sets</a></li>
-              <li><a href="#collection">Tunics</a></li>
-              <li><a href="#collection">Trousers</a></li>
+              <li><a href="shop.html">All Outfits</a></li>
+              <li><a href="shop.html?category=sets">Two &amp; Three-Piece Sets</a></li>
+              <li><a href="shop.html?category=tops">Tunics</a></li>
+              <li><a href="shop.html?category=trousers">Trousers</a></li>
             </ul>
           </div>
 
@@ -1080,9 +1097,12 @@
     <!-- Toast Feedback -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <!-- Paystack Inline Checkout -->
+    <script src="https://js.paystack.co/v2/inline.js" defer></script>
     <!-- GSAP + ScrollTrigger -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+    <script type="module" src="store-backend.js"></script>
     <script src="app.js" defer></script>
   </body>
 </html>

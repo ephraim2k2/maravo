@@ -23,7 +23,7 @@
       fabricGroup: 'crimson',
       price: 60000,
       fabric: 'Textured Waffle-Weave Cotton · 340 GSM',
-      image: 'images/issue04-01.jpg',
+      image: 'images/issue04-01.webp',
       alt: 'Full-length standing portrait of the Maravo crimson waffle-weave tunic, wide-leg trousers, and matching structured cap',
       description:
         'Our signature three-piece Issue 04 silhouette: relaxed half-sleeve tunic with concealed placket, wide-leg side-slit trousers, and matching structured cap—drafted to your exact measurements.',
@@ -41,7 +41,7 @@
       fabricGroup: 'crimson',
       price: 60000,
       fabric: 'Textured Waffle-Weave Cotton · 340 GSM',
-      image: 'images/issue04-02.jpg',
+      image: 'images/issue04-02.webp',
       alt: 'Close-up portrait showing the Maravo crimson textured tunic chest pocket, concealed placket, and matching structured cap',
       description:
         'Close view of the deep crimson lattice weave with crisp concealed button placket, single patch chest pocket, and a hand-blocked matching cap sized to your exact crown.',
@@ -59,7 +59,7 @@
       fabricGroup: 'crimson',
       price: 60000,
       fabric: 'Heavy Textured Cotton Blend · 340 GSM',
-      image: 'images/issue04-03.jpg',
+      image: 'images/issue04-03.webp',
       alt: 'Front standing view of the crimson textured Maravo kaftan tunic with wide elbow-length sleeves and clean chest pocket',
       description:
         'Clean collarless neckline, extended shoulder line, deep side pockets, and crisp side vents built for effortless movement and sharp proportion.',
@@ -77,7 +77,7 @@
       fabricGroup: 'crimson',
       price: 60000,
       fabric: 'Textured Waffle-Weave Cotton · 340 GSM',
-      image: 'images/issue04-04.jpg',
+      image: 'images/issue04-04.webp',
       alt: 'Seated portrait showcasing the relaxed drape of the Maravo crimson two-piece tunic and wide-leg trousers',
       description:
         'Two-piece tunic and wide-leg trouser cut with generous seat and thigh ease—engineered to hold a sculpted crease standing up or seated.',
@@ -95,7 +95,7 @@
       fabricGroup: 'crimson',
       price: 60000,
       fabric: 'Textured Waffle-Weave Cotton · 340 GSM',
-      image: 'images/issue04-05.jpg',
+      image: 'images/issue04-05.webp',
       alt: 'Side profile full-length shot of the Maravo wide-leg crimson waffle-weave trousers and matching tunic',
       description:
         'Straight-fall wide-leg trousers with pressed centre crease, side seam pockets, and deep double-turned hems cut strictly to your inseam and outseam.',
@@ -113,7 +113,7 @@
       fabricGroup: 'ochre',
       price: 60000,
       fabric: 'Textured Waffle-Weave Cotton · 340 GSM',
-      image: 'images/issue04-06.jpg',
+      image: 'images/issue04-06.webp',
       alt: 'Seated side profile showing the wide sleeve fall and side-slit tailoring of the crimson Maravo tunic',
       description:
         'Profile cut highlighting our signature wide-mouth elbow sleeve, balanced front-to-back hem drop, and reinforced side-slit bar tacks.',
@@ -217,6 +217,15 @@
 
   function formatMoney(n) {
     return `₦${Number(n).toLocaleString('en-NG')}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function cmToIn(val) {
@@ -379,9 +388,9 @@
       .map(
         (p) => `
         <article class="product-card">
-          <div class="product-card__media" data-open-product="${p.id}">
-            <img src="${p.image}" alt="${p.alt}" class="product-card__img" width="900" height="1200" loading="lazy" decoding="async" />
-            <button type="button" class="product-card__quick" data-open-product="${p.id}">
+          <div class="product-card__media" data-open-product="${escapeHtml(p.id)}">
+            <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.alt)}" class="product-card__img" width="760" height="1013" loading="lazy" decoding="async" />
+            <button type="button" class="product-card__quick" data-open-product="${escapeHtml(p.id)}">
               Select &amp; Order
             </button>
           </div>
@@ -389,21 +398,21 @@
           <div class="product-card__info">
             <div class="product-card__row">
               <h3 class="product-card__title">
-                <button type="button" data-open-product="${p.id}">${p.name}</button>
+                <button type="button" data-open-product="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>
               </h3>
               <span class="product-card__price">${formatMoney(p.price)}</span>
             </div>
-            <p class="product-card__fabric">${p.fabric}</p>
+            <p class="product-card__fabric">${escapeHtml(p.fabric)}</p>
             <div class="product-card__footer">
               <div class="color-dots" aria-label="Available colours">
                 ${p.colors
                   .map(
                     (c) =>
-                      `<span class="color-dot" title="${c.name}" style="background:${c.hex}"></span>`
+                      `<span class="color-dot" title="${escapeHtml(c.name)}" style="background:${escapeHtml(c.hex)}"></span>`
                   )
                   .join('')}
               </div>
-              <button type="button" class="product-card__cta" data-open-product="${p.id}">
+              <button type="button" class="product-card__cta" data-open-product="${escapeHtml(p.id)}">
                 Order →
               </button>
             </div>
@@ -554,16 +563,16 @@
       .map(
         (item, idx) => `
         <div class="bag-item">
-          <img src="${item.image}" alt="${item.name}" class="bag-item__img" />
+          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="bag-item__img" />
           <div>
-            <h3 class="bag-item__name">${item.name}</h3>
-            <div class="bag-item__meta">${item.color} · ${formatMoney(item.price)}</div>
-            <span class="bag-item__badge">${item.sizing}</span>
-            ${item.note ? `<div class="bag-item__meta" style="margin-top:0.3rem">Note: ${item.note}</div>` : ''}
+            <h3 class="bag-item__name">${escapeHtml(item.name)}</h3>
+            <div class="bag-item__meta">${escapeHtml(item.color)} · ${formatMoney(item.price)}</div>
+            <span class="bag-item__badge">${escapeHtml(item.sizing)}</span>
+            ${item.note ? `<div class="bag-item__meta" style="margin-top:0.3rem">Note: ${escapeHtml(item.note)}</div>` : ''}
             <div class="bag-item__controls">
               <div class="qty-stepper" aria-label="Quantity">
                 <button type="button" data-qty-delta="-1" data-idx="${idx}" aria-label="Decrease quantity">−</button>
-                <span>${item.qty}</span>
+                <span>${Number(item.qty)}</span>
                 <button type="button" data-qty-delta="1" data-idx="${idx}" aria-label="Increase quantity">+</button>
               </div>
               <button type="button" class="bag-item__remove" data-remove-idx="${idx}">Remove</button>
@@ -661,8 +670,8 @@
     const measureBox = document.getElementById('co-measure-box');
     if (state.measurements && state.measurements.values && Object.keys(state.measurements.values).length) {
       measureBox.innerHTML = `
-        <strong>✓ Measurement Sheet Attached (${state.measurements.ref})</strong>
-        <div>${formatMeasureSummary(state.measurements)}</div>`;
+        <strong>✓ Measurement Sheet Attached (${escapeHtml(state.measurements.ref)})</strong>
+        <div>${escapeHtml(formatMeasureSummary(state.measurements))}</div>`;
     } else {
       measureBox.innerHTML = `
         <strong>Measurement Follow-Up</strong>
@@ -717,21 +726,21 @@
         productId: 'mrv-01',
         title: 'Crimson Red Set',
         price: 60000,
-        image: 'images/hero-red.jpg',
+        image: 'images/hero-red.webp',
         alt: 'Maravo Crimson Red bespoke three-piece set collage showing front, side, and back views',
       },
       {
         productId: 'mrv-01',
         title: 'Royal Blue Set',
         price: 60000,
-        image: 'images/hero-blue.jpg',
+        image: 'images/hero-blue.webp',
         alt: 'Maravo Royal Blue bespoke three-piece set collage showing side, front, and back views',
       },
       {
         productId: 'mrv-01',
         title: 'Emerald Green Set',
         price: 60000,
-        image: 'images/hero-green.jpg',
+        image: 'images/hero-green.webp',
         alt: 'Maravo Emerald Green bespoke three-piece set collage showing seated and standing views',
       },
     ];
@@ -795,6 +804,18 @@
       thumb.addEventListener('click', () => {
         showHeroSlide(idx);
         startHeroAutoLoop();
+
+    // Warm the other hero slides after initial load so transitions never flash
+    window.addEventListener(
+      'load',
+      () => {
+        HERO_SLIDES.slice(1).forEach((slide) => {
+          const preload = new Image();
+          preload.src = slide.image;
+        });
+      },
+      { once: true }
+    );
       });
     });
 
@@ -806,6 +827,18 @@
     }
 
     startHeroAutoLoop();
+
+    // Warm the other hero slides after initial load so transitions never flash
+    window.addEventListener(
+      'load',
+      () => {
+        HERO_SLIDES.slice(1).forEach((slide) => {
+          const preload = new Image();
+          preload.src = slide.image;
+        });
+      },
+      { once: true }
+    );
 
     // Hero look button opens the currently displayed product
     document.getElementById('hero-look-btn').addEventListener('click', () => {
@@ -983,6 +1016,13 @@
       docketStatus.style.color = 'var(--petrol)';
       docketStatus.textContent = `Saved (${profile.ref}). Attached to every custom garment in your order.`;
       showToast(`Measurement sheet ${profile.ref} saved.`);
+
+      // Sync to Firestore if Firebase is configured
+      if (window.MaravoBackend?.ready) {
+        window.MaravoBackend.saveMeasurement(profile).catch((err) => {
+          console.warn('Firestore measurement sync failed:', err);
+        });
+      }
     });
 
     // Direct measurement order button
@@ -1000,30 +1040,112 @@
       openCheckout(true);
     });
 
-    // Checkout form submission -> generate Order Docket confirmation
-    document.getElementById('checkout-form').addEventListener('submit', (e) => {
+    // Checkout form submission -> Paystack (when live) or local order docket confirmation
+    document.getElementById('checkout-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
       const name = document.getElementById('co-name').value.trim();
       const email = document.getElementById('co-email').value.trim();
       const city = document.getElementById('co-city').value.trim();
       const address = document.getElementById('co-address').value.trim();
-      const orderNum = generateDocketRef();
+      const phone = document.getElementById('co-phone').value.trim();
+      let orderNum = generateDocketRef();
       const isBespoke = checkoutDialog.dataset.mode === 'bespoke';
-      const total = isBespoke ? 'Bespoke Consultation' : formatMoney(getBagSubtotal());
+      let numericTotal = isBespoke ? 0 : getBagSubtotal();
+      let paymentNote = '';
       const itemsSummary = isBespoke
         ? 'Custom Commission — Measurement Docket Only'
-        : state.bag.map((b) => `${b.qty}× ${b.name} (${b.color}, ${b.sizing})`).join('<br>');
+        : state.bag
+            .map(
+              (b) =>
+                `${Number(b.qty)}× ${escapeHtml(b.name)} (${escapeHtml(b.color)}, ${escapeHtml(b.sizing)})`
+            )
+            .join('<br>');
+
+      // Live Paystack + Cloud Functions checkout when configured
+      if (!isBespoke && window.MaravoBackend?.canUsePaystack?.()) {
+        const origLabel = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Opening Paystack...';
+        try {
+          const result = await window.MaravoBackend.startPaystackCheckout({
+            clientName: name,
+            email,
+            phone,
+            address,
+            city,
+            items: state.bag.map((b) => ({
+              id: b.id,
+              qty: b.qty,
+              color: b.color,
+              sizing: b.sizing,
+              note: b.note || '',
+            })),
+            measurements: state.measurements
+              ? {
+                  unit: state.measurements.unit || state.unit,
+                  fit: state.measurements.fit || 'Relaxed',
+                  values: state.measurements.values || {},
+                  notes: state.measurements.notes || '',
+                }
+              : null,
+          });
+          if (result?.redirecting) return;
+          orderNum = result.reference || orderNum;
+          numericTotal = Number(result.total ?? numericTotal);
+          paymentNote = result.paid
+            ? 'Paid via Paystack ✓'
+            : 'Payment pending verification';
+        } catch (err) {
+          showToast(err.message || 'Unable to process Paystack payment.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = origLabel;
+          return;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origLabel;
+        }
+      }
+
+      const total = isBespoke ? 'Bespoke Consultation' : formatMoney(numericTotal);
+
+      // Keep local copy synced for immediate demo/admin preview
+      const adminOrders = loadJSON('maravo_orders_v1', []);
+      adminOrders.unshift({
+        ref: orderNum,
+        createdAt: new Date().toISOString(),
+        clientName: name,
+        email,
+        phone,
+        address,
+        city,
+        status: paymentNote.includes('Paid') ? 'Confirmed' : 'Pending',
+        total: numericTotal,
+        items: isBespoke
+          ? [{ name: 'Custom Commission', color: 'TBD', sizing: 'Custom Measurements', qty: 1, price: 0 }]
+          : state.bag.map((b) => ({ name: b.name, color: b.color, sizing: b.sizing, qty: b.qty, price: b.price })),
+        measurements: state.measurements
+          ? {
+              unit: state.measurements.unit || state.unit,
+              fit: state.measurements.fit || 'Relaxed',
+              values: state.measurements.values || {},
+              notes: state.measurements.notes || '',
+            }
+          : null,
+      });
+      saveJSON('maravo_orders_v1', adminOrders);
 
       document.getElementById('confirmation-docket').innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:baseline; gap:1rem">
           <strong style="font-family:var(--font-display); font-size:1.35rem">Maravo Order Docket</strong>
-          <span class="mono" style="font-size:11px; color:var(--crimson)">${orderNum}</span>
+          <span class="mono" style="font-size:11px; color:var(--crimson)">${escapeHtml(orderNum)}</span>
         </div>
+        ${paymentNote ? `<div class="mono" style="font-size:11px; color:var(--petrol); margin-top:0.35rem">${escapeHtml(paymentNote)}</div>` : ''}
         <div class="confirmation-docket__grid">
-          <div><div class="eyebrow">Client</div>${name}</div>
-          <div><div class="eyebrow">Email</div>${email}</div>
-          <div><div class="eyebrow">Dispatch To</div>${address}, ${city}</div>
-          <div><div class="eyebrow">Total</div>${total}</div>
+          <div><div class="eyebrow">Client</div>${escapeHtml(name)}</div>
+          <div><div class="eyebrow">Email</div>${escapeHtml(email)}</div>
+          <div><div class="eyebrow">Dispatch To</div>${escapeHtml(address)}, ${escapeHtml(city)}</div>
+          <div><div class="eyebrow">Total</div>${escapeHtml(total)}</div>
         </div>
         <div style="margin-bottom:0.85rem">
           <div class="eyebrow" style="margin-bottom:0.25rem">Pieces Queued</div>
@@ -1031,7 +1153,7 @@
         </div>
         <div>
           <div class="eyebrow" style="margin-bottom:0.25rem">Measurements on File</div>
-          <div class="mono" style="font-size:11px; color:var(--petrol)">${formatMeasureSummary(state.measurements)}</div>
+          <div class="mono" style="font-size:11px; color:var(--petrol)">${escapeHtml(formatMeasureSummary(state.measurements))}</div>
         </div>
       `;
 
@@ -1063,6 +1185,30 @@
       contactForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const name = document.getElementById('c-name').value.trim();
+        const phone = document.getElementById('c-phone').value.trim();
+        const email = document.getElementById('c-email').value.trim();
+        const message = document.getElementById('c-message').value.trim();
+
+        // Save inquiry locally for immediate admin.html demo preview
+        const adminMessages = loadJSON('maravo_messages_v1', []);
+        adminMessages.unshift({
+          id: `msg-${Date.now().toString(36)}`,
+          name,
+          phone,
+          email,
+          message,
+          createdAt: new Date().toISOString(),
+          read: false,
+        });
+        saveJSON('maravo_messages_v1', adminMessages);
+
+        // Sync to Firestore when Firebase is configured
+        if (window.MaravoBackend?.ready) {
+          window.MaravoBackend.saveMessage({ name, email, phone, message }).catch((err) => {
+            console.warn('Firestore message sync failed:', err);
+          });
+        }
+
         contactStatus.textContent = `Thanks${name ? `, ${name}` : ''}. Your message has been received and we will respond shortly.`;
         showToast('Message sent to Maravo.');
         contactForm.reset();
@@ -1516,8 +1662,75 @@
   }
 
   /* ------------------------------------------------------------------------
+     Sync products from localStorage (admin.html) in local demo mode
+     ------------------------------------------------------------------------ */
+  function normalizeProduct(p) {
+    return {
+      ...p,
+      alt: p.alt || p.name,
+      fabricGroup: p.fabricGroup || 'crimson',
+      colors:
+        Array.isArray(p.colors) && p.colors.length
+          ? p.colors
+          : [
+              { name: 'Maravo Crimson', hex: '#A5192B' },
+              { name: 'Royal Blue', hex: '#14338B' },
+              { name: 'Emerald Green', hex: '#0F5A38' },
+            ],
+    };
+  }
+
+  function applyLocalAdminProducts() {
+    const saved = loadJSON('maravo_products_v1', null);
+    if (!Array.isArray(saved) || !saved.length) return;
+    PRODUCTS.length = 0;
+    saved
+      .filter((p) => p.active !== false)
+      .forEach((p) => PRODUCTS.push(normalizeProduct(p)));
+  }
+
+  /* ------------------------------------------------------------------------
+     Backend Bootstrap (Firebase + Paystack redirect verification)
+     ------------------------------------------------------------------------ */
+  async function connectBackend() {
+    if (!window.MaravoBackend) return;
+    const isLive = await window.MaravoBackend.init();
+    if (!isLive) return;
+
+    // Load live catalog from Firestore if seeded
+    try {
+      const remoteProducts = await window.MaravoBackend.fetchActiveProducts();
+      if (remoteProducts && remoteProducts.length) {
+        PRODUCTS.length = 0;
+        remoteProducts.forEach((p) => PRODUCTS.push(normalizeProduct(p)));
+        renderProducts();
+      }
+    } catch (err) {
+      console.warn('Could not load Firestore products:', err);
+    }
+
+    // Handle Paystack redirect verification (?reference=MRV-...)
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('reference') || params.get('trxref');
+    if (ref && window.MaravoBackend.canUsePaystack()) {
+      try {
+        const verified = await window.MaravoBackend.verifyPaystackPayment(ref);
+        if (verified.paid) {
+          state.bag = [];
+          saveJSON(STORAGE_KEYS.bag, state.bag);
+          renderBag();
+          showToast(`Payment confirmed for order ${ref}!`);
+        }
+      } catch (err) {
+        console.warn('Paystack redirect verify failed:', err);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      Init
      ------------------------------------------------------------------------ */
+  applyLocalAdminProducts();
   setUnit(state.unit, false);
   syncFilterUI();
   renderProducts();
@@ -1525,4 +1738,18 @@
   hydrateMeasurementForm();
   bindEvents();
   initAnimations();
+
+  // Live-update storefront products when changed in admin.html in another tab
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'maravo_products_v1' && !window.MaravoBackend?.ready) {
+      applyLocalAdminProducts();
+      renderProducts();
+    }
+  });
+
+  if (window.MaravoBackend) {
+    connectBackend();
+  } else {
+    window.addEventListener('maravo:backend-loaded', connectBackend, { once: true });
+  }
 })();

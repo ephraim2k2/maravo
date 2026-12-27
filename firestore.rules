@@ -1,0 +1,388 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Maravo Bespoke Menswear
+// ===============================================================
+//
+// Collection: admins/{uid}
+// Document ID: Firebase Auth UID of an authorized administrator
+// Fields:
+//   - email: string (optional, 3..200 chars, valid email) - admin contact email
+//   - role: string (optional, 'admin' | 'superadmin') - display role metadata
+//   - name: string (optional, 1..120 chars) - admin display name
+//   - createdAt: timestamp (optional, immutable on update) - grant timestamp
+//
+// Collection: products/{productId}
+// Document ID: Product slug/ID (e.g., 'mrv-01')
+// Fields:
+//   - id: string (optional, 1..80 chars) - mirrored document ID
+//   - code: string (optional, 1..40 chars) - SKU/code (e.g., 'MRV-01')
+//   - name: string (required, 1..160 chars) - product title
+//   - category: string (required, enum: 'sets' | 'tops' | 'trousers' | 'headwear' | 'outerwear' | 'dresses')
+//   - price: number (required, >= 0, <= 100000000) - unit price in NGN
+//   - active: bool (required) - storefront visibility flag
+//   - fabric: string (optional, 0..200 chars) - fabric specification
+//   - image: string (optional, 0..500 chars) - relative images/ path, https:// URL, localhost URL, or safe data:image/ URL
+//   - alt: string (optional, 0..240 chars) - accessible image alt text
+//   - fabricGroup: string (optional, 0..60 chars) - fabric grouping label
+//   - colors: list (optional, <= 10 items) - available colorway options
+//   - description: string (optional, 0..2000 chars) - garment description
+//   - createdAt: timestamp (optional, immutable on update)
+//   - updatedAt: timestamp (optional)
+//
+// Collection: orders/{orderId}
+// Document ID: Auto-generated or order reference ID
+// Created by Cloud Functions (Admin SDK) after server-side Paystack verification,
+// or by an authenticated admin. Contains PII (clientName, email, phone, address, measurements).
+// Fields:
+//   - ref: string (required, 1..60 chars, immutable on update) - order reference (e.g., 'MRV-2612-408')
+//   - clientName: string (required, 1..120 chars)
+//   - email: string (required, 3..200 chars, valid email)
+//   - phone: string (required, 3..40 chars)
+//   - address: string (optional, 0..400 chars)
+//   - city: string (optional, 0..100 chars)
+//   - status: string (required, enum: 'Pending' | 'Paid' | 'Confirmed' | 'In Tailoring' | 'Ready' | 'Delivered' | 'Cancelled')
+//   - total: number (required, >= 0, <= 1000000000, immutable on update)
+//   - subtotal: number (optional, >= 0, <= 1000000000, immutable on update)
+//   - shippingFee: number (optional, >= 0, <= 10000000)
+//   - deliveryFee: number (optional, >= 0, <= 10000000, immutable on update)
+//   - currency: string (optional, must equal 'NGN', immutable on update)
+//   - amountInKobo: number (optional, >= 0, <= 100000000000, immutable on update)
+//   - paystackReference: string (optional, 0..120 chars, immutable on update)
+//   - paystackChannel: string | null (optional, 0..60 chars)
+//   - paystackTransactionId: int | number | string | null (optional, string <= 80 chars)
+//   - paidAt: timestamp (optional, immutable on update)
+//   - paymentRef: string (optional, 0..120 chars)
+//   - paymentStatus: string (optional, 0..40 chars)
+//   - items: list (required, 1..50 items)
+//   - measurements: map | null (optional, <= 10 keys)
+//   - notes: string (optional, 0..1500 chars)
+//   - createdAt: timestamp (required, immutable on update)
+//   - updatedAt: timestamp (optional)
+//
+// Collection: messages/{messageId}
+// Document ID: Auto-generated
+// Fields (public contact form submission):
+//   - name: string (required, 1..120 chars)
+//   - email: string (required, 3..200 chars, valid email)
+//   - phone: string (optional, 0..40 chars)
+//   - message: string (required, 1..3000 chars)
+//   - read: bool (required; must be false on public create)
+//   - createdAt: timestamp (required; must equal request.time on create, immutable on update)
+//
+// Collection: measurements/{measurementId}
+// Document ID: Auto-generated
+// Fields (public guest measurement docket):
+//   - ref: string (optional, 0..60 chars) - docket reference
+//   - unit: string (required, enum: 'cm' | 'in')
+//   - fit: string (optional, 0..60 chars) - fit preference
+//   - values: map (required, size <= 15) - body measurement key/value map
+//   - fullName: string (optional, 0..120 chars)
+//   - email: string (optional, 0..200 chars; validated if non-empty)
+//   - notes: string (optional, 0..1500 chars)
+//   - createdAt: timestamp (required; must equal request.time on create, immutable on update)
+//
+// Collection: settings/{docId}
+// Document ID: 'store' (publicly gettable store metadata) or other admin-only docs
+// Fields (for 'store'):
+//   - brand: string (optional, 1..80 chars)
+//   - workshopCity: string (optional, 1..80 chars)
+//   - phone: string (optional, 0..40 chars)
+//   - email: string (optional, 3..200 chars, valid email)
+//   - freeShipThreshold: number (optional, >= 0, <= 100000000)
+//   - localFee: number (optional, >= 0, <= 10000000)
+//   - interstateFee: number (optional, >= 0, <= 10000000)
+//   - updatedAt: timestamp (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Trusted admin authority: custom claim `admin: true` OR membership in `admins/{uid}`.
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.admin == true ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 200 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidOptionalEmail(data, field) {
+      return !(field in data) ||
+        data[field] == '' ||
+        isValidEmail(data[field]);
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || (
+        data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen
+      );
+    }
+
+    function isValidOptionalNumberRange(data, field, minVal, maxVal) {
+      return !(field in data) || (
+        data[field] is number &&
+        data[field] >= minVal &&
+        data[field] <= maxVal
+      );
+    }
+
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    function isValidOptionalNullableString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null || (
+          data[field] is string &&
+          data[field].size() >= minLen &&
+          data[field].size() <= maxLen
+        );
+    }
+
+    function isValidOptionalTransactionId(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        data[field] is int ||
+        data[field] is number ||
+        (data[field] is string && data[field].size() <= 80);
+    }
+
+    // Reject javascript: and data:text schemes (and path traversal); allow relative images/,
+    // https://, localhost, and safe raster data:image/ URIs within the 500-char limit.
+    function isValidImageUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        !url.matches("(?i).*javascript:.*") &&
+        !url.matches("(?i).*data:text.*") &&
+        !url.matches(".*\\.\\..*") &&
+        (
+          url == '' ||
+          url.matches("^images/.*") ||
+          url.matches("^https://.*") ||
+          url.matches("^http://localhost(:[0-9]+)?(/.*)?$") ||
+          url.matches("^http://127\\.0\\.0\\.1(:[0-9]+)?(/.*)?$") ||
+          url.matches("^data:image/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$")
+        );
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidAdminDoc(data) {
+      return hasOnlyAllowedFields(['email', 'role', 'name', 'createdAt']) &&
+        isValidOptionalEmail(data, 'email') &&
+        (!( 'role' in data ) || (data.role is string && data.role in ['admin', 'superadmin'])) &&
+        isValidOptionalString(data, 'name', 1, 120) &&
+        isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidProduct(data) {
+      return hasOnlyAllowedFields([
+          'id', 'code', 'name', 'category', 'price', 'fabric',
+          'image', 'alt', 'fabricGroup', 'colors', 'description',
+          'active', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['name', 'price', 'category', 'active']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+        data.price is number && data.price >= 0 && data.price <= 100000000 &&
+        data.category is string &&
+        data.category in ['sets', 'tops', 'trousers', 'headwear', 'outerwear', 'dresses'] &&
+        data.active is bool &&
+        isValidOptionalString(data, 'id', 1, 80) &&
+        isValidOptionalString(data, 'code', 1, 40) &&
+        isValidOptionalString(data, 'fabric', 0, 200) &&
+        (!('image' in data) || isValidImageUrl(data.image)) &&
+        isValidOptionalString(data, 'alt', 0, 240) &&
+        isValidOptionalString(data, 'fabricGroup', 0, 60) &&
+        (!('colors' in data) || (data.colors is list && data.colors.size() <= 10)) &&
+        isValidOptionalString(data, 'description', 0, 2000) &&
+        isValidOptionalTimestamp(data, 'createdAt') &&
+        isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidOrder(data) {
+      return hasOnlyAllowedFields([
+          'ref', 'clientName', 'email', 'phone', 'address', 'city',
+          'status', 'total', 'subtotal', 'shippingFee', 'deliveryFee',
+          'currency', 'amountInKobo', 'paystackReference', 'paystackChannel',
+          'paystackTransactionId', 'paidAt', 'paymentRef', 'paymentStatus',
+          'items', 'measurements', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['ref', 'clientName', 'email', 'phone', 'status', 'total', 'items', 'createdAt']) &&
+        data.ref is string && data.ref.size() >= 1 && data.ref.size() <= 60 &&
+        data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120 &&
+        isValidEmail(data.email) &&
+        data.phone is string && data.phone.size() >= 3 && data.phone.size() <= 40 &&
+        isValidOptionalString(data, 'address', 0, 400) &&
+        isValidOptionalString(data, 'city', 0, 100) &&
+        data.status is string &&
+        data.status in ['Pending', 'Paid', 'Confirmed', 'In Tailoring', 'Ready', 'Delivered', 'Cancelled'] &&
+        data.total is number && data.total >= 0 && data.total <= 1000000000 &&
+        isValidOptionalNumberRange(data, 'subtotal', 0, 1000000000) &&
+        isValidOptionalNumberRange(data, 'shippingFee', 0, 10000000) &&
+        isValidOptionalNumberRange(data, 'deliveryFee', 0, 10000000) &&
+        (!('currency' in data) || (data.currency is string && data.currency == 'NGN')) &&
+        isValidOptionalNumberRange(data, 'amountInKobo', 0, 100000000000) &&
+        isValidOptionalString(data, 'paystackReference', 0, 120) &&
+        isValidOptionalNullableString(data, 'paystackChannel', 0, 60) &&
+        isValidOptionalTransactionId(data, 'paystackTransactionId') &&
+        isValidOptionalTimestamp(data, 'paidAt') &&
+        isValidOptionalString(data, 'paymentRef', 0, 120) &&
+        isValidOptionalString(data, 'paymentStatus', 0, 40) &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
+        (!('measurements' in data) || data.measurements == null || (data.measurements is map && data.measurements.size() <= 10)) &&
+        isValidOptionalString(data, 'notes', 0, 1500) &&
+        data.createdAt is timestamp &&
+        isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidMessage(data) {
+      return hasOnlyAllowedFields(['name', 'email', 'phone', 'message', 'createdAt', 'read']) &&
+        hasRequiredFields(['name', 'email', 'message', 'createdAt', 'read']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        isValidEmail(data.email) &&
+        isValidOptionalString(data, 'phone', 0, 40) &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 3000 &&
+        data.read is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidMeasurement(data) {
+      return hasOnlyAllowedFields([
+          'ref', 'unit', 'fit', 'values', 'fullName', 'email', 'notes', 'createdAt'
+        ]) &&
+        hasRequiredFields(['unit', 'values', 'createdAt']) &&
+        isValidOptionalString(data, 'ref', 0, 60) &&
+        data.unit is string && data.unit in ['cm', 'in'] &&
+        isValidOptionalString(data, 'fit', 0, 60) &&
+        data.values is map && data.values.size() <= 15 &&
+        isValidOptionalString(data, 'fullName', 0, 120) &&
+        isValidOptionalEmail(data, 'email') &&
+        isValidOptionalString(data, 'notes', 0, 1500) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidStoreSettings(data) {
+      return hasOnlyAllowedFields([
+          'brand', 'workshopCity', 'phone', 'email', 'freeShipThreshold',
+          'localFee', 'interstateFee', 'updatedAt'
+        ]) &&
+        isValidOptionalString(data, 'brand', 1, 80) &&
+        isValidOptionalString(data, 'workshopCity', 1, 80) &&
+        isValidOptionalString(data, 'phone', 0, 40) &&
+        isValidOptionalEmail(data, 'email') &&
+        isValidOptionalNumberRange(data, 'freeShipThreshold', 0, 100000000) &&
+        isValidOptionalNumberRange(data, 'localFee', 0, 10000000) &&
+        isValidOptionalNumberRange(data, 'interstateFee', 0, 10000000) &&
+        isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Admins: only existing admins may read or manage admin membership docs.
+    // Prevents any client-side self-promotion.
+    match /admins/{uid} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidAdminDoc(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidAdminDoc(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Products: public storefront catalog read; admin-only writes with strict validation.
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidProduct(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidProduct(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Orders: PII-bearing records; admin-only read/update/delete.
+    // Unauthenticated/non-admin client creates are denied to preserve payment integrity.
+    // Cloud Functions (Admin SDK) bypass these rules after verifying Paystack payments.
+    match /orders/{orderId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidOrder(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidOrder(request.resource.data) &&
+        areImmutableFieldsUnchanged([
+          'createdAt', 'ref', 'total', 'subtotal', 'deliveryFee',
+          'currency', 'amountInKobo', 'paystackReference', 'paidAt'
+        ]);
+      allow delete: if isAdmin();
+    }
+
+    // Messages: public contact form submission with strict validation; admin-only management.
+    match /messages/{messageId} {
+      allow create: if isValidMessage(request.resource.data) &&
+        request.resource.data.read == false &&
+        request.resource.data.createdAt == request.time;
+      allow read: if isAdmin();
+      allow update: if isAdmin() &&
+        isValidMessage(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Measurements: public guest measurement docket submission; admin-only management.
+    match /measurements/{measurementId} {
+      allow create: if isValidMeasurement(request.resource.data) &&
+        request.resource.data.createdAt == request.time;
+      allow read: if isAdmin();
+      allow update: if isAdmin() &&
+        isValidMeasurement(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Settings: public `get` allowed ONLY for the 'store' document; everything else admin-only.
+    match /settings/{docId} {
+      allow get: if docId == 'store' || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() && (docId != 'store' || isValidStoreSettings(request.resource.data));
+      allow update: if isAdmin() && (docId != 'store' || isValidStoreSettings(request.resource.data));
+      allow delete: if isAdmin();
+    }
+
+    // Default deny all other paths.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
