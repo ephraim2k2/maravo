@@ -87,129 +87,9 @@
     },
   ];
 
-  const DEFAULT_ORDERS = [
-    {
-      ref: 'MRV-2612-408',
-      createdAt: '2026-12-22T10:15:00Z',
-      clientName: 'Chukwudi Okafor',
-      email: 'chukwudi.okafor@example.com',
-      phone: '+2348035550142',
-      address: '14 Admiralty Way, Lekki Phase 1',
-      city: 'Lagos',
-      status: 'In Tailoring',
-      total: 120000,
-      items: [
-        { name: 'The Crimson Weave Complete Set', color: 'Maravo Crimson', sizing: 'Custom (MRV-M104)', qty: 2, price: 60000 },
-      ],
-      measurements: {
-        unit: 'cm',
-        fit: 'Relaxed',
-        values: { neck: 41, chest: 104, shoulder: 48, sleeve: 64, waist: 88, hip: 106, inseam: 83, outseam: 106, height: 183 },
-        notes: 'Slightly broader right shoulder; keep cap snug.',
-      },
-    },
-    {
-      ref: 'MRV-2612-391',
-      createdAt: '2026-12-21T15:40:00Z',
-      clientName: 'Adebayo Ogunleye',
-      email: 'adebayo.ogunleye@example.com',
-      phone: '+2348095550198',
-      address: '22 Lobito Crescent, Wuse II',
-      city: 'Abuja',
-      status: 'Ready',
-      total: 60000,
-      items: [
-        { name: 'Wide-Leg Lounge Tailored Set', color: 'Royal Blue', sizing: 'Custom (MRV-M102)', qty: 1, price: 60000 },
-      ],
-      measurements: {
-        unit: 'cm',
-        fit: 'Tailored',
-        values: { neck: 39, chest: 98, shoulder: 45, sleeve: 62, waist: 82, hip: 99, inseam: 80, outseam: 103, height: 177 },
-        notes: 'Single trouser break.',
-      },
-    },
-    {
-      ref: 'MRV-2612-415',
-      createdAt: '2026-12-23T08:05:00Z',
-      clientName: 'Ibrahim Danjuma',
-      email: 'ibrahim.danjuma@example.com',
-      phone: '+2348025550174',
-      address: '8 Lodge Road, Nassarawa GRA',
-      city: 'Kano',
-      status: 'Pending',
-      total: 60000,
-      items: [
-        { name: 'The Crimson Weave Complete Set', color: 'Emerald Green', sizing: 'Custom (MRV-M108)', qty: 1, price: 60000 },
-      ],
-      measurements: {
-        unit: 'cm',
-        fit: 'Structured & Roomy',
-        values: { neck: 42, chest: 108, shoulder: 49, sleeve: 66, waist: 92, hip: 110, inseam: 86, outseam: 111, height: 189 },
-        notes: 'Extra trouser length for tall frame.',
-      },
-    },
-    {
-      ref: 'MRV-2612-355',
-      createdAt: '2026-12-18T12:20:00Z',
-      clientName: 'Osagie Igbinedion',
-      email: 'osagie.i@example.com',
-      phone: '+2348145550112',
-      address: '45 Airport Road, GRA',
-      city: 'Benin City',
-      status: 'Delivered',
-      total: 180000,
-      items: [
-        { name: 'Concealed-Placket Kaftan Tunic', color: 'Maravo Crimson', sizing: 'Base Size L', qty: 3, price: 60000 },
-      ],
-      measurements: {
-        unit: 'cm',
-        fit: 'Relaxed',
-        values: { chest: 102, waist: 86, hip: 104 },
-        notes: 'Groomsmen batch — matching shade.',
-      },
-    },
-    {
-      ref: 'MRV-2612-422',
-      createdAt: '2026-12-25T16:50:00Z',
-      clientName: 'Femi Adesina',
-      email: 'femi.adesina@example.com',
-      phone: '+2348055550163',
-      address: '19 Ring Road Estate',
-      city: 'Ibadan',
-      status: 'Confirmed',
-      total: 60000,
-      items: [
-        { name: 'Side-Vent Wide Trousers', color: 'Petrol Slate', sizing: 'Custom (MRV-M111)', qty: 1, price: 60000 },
-      ],
-      measurements: {
-        unit: 'cm',
-        fit: 'Tailored',
-        values: { waist: 84, hip: 101, inseam: 81, outseam: 104, height: 179 },
-        notes: '',
-      },
-    },
-  ];
+  const DEFAULT_ORDERS = [];
 
-  const DEFAULT_MESSAGES = [
-    {
-      id: 'msg-1',
-      name: 'Uchenna Nwachukwu',
-      email: 'uchenna.n@example.com',
-      phone: '+2348065550120',
-      message: 'Hello Maravo, can I get 4 matching Emerald Green sets for a traditional wedding in Enugu on January 18?',
-      createdAt: '2026-12-25T14:22:00Z',
-      read: false,
-    },
-    {
-      id: 'msg-2',
-      name: 'Tunde Bakare',
-      email: 'tunde.bakare@example.com',
-      phone: '+2348035550188',
-      message: 'Do you ship directly to London? I want to order the Crimson Red Complete Set with custom cap sizing.',
-      createdAt: '2026-12-24T09:10:00Z',
-      read: true,
-    },
-  ];
+  const DEFAULT_MESSAGES = [];
 
   const DEFAULT_SETTINGS = {
     brand: 'MARAVO',
@@ -284,9 +164,8 @@
   }
 
   function seedIfEmpty() {
-    if (!localStorage.getItem(KEYS.orders)) save(KEYS.orders, DEFAULT_ORDERS);
-    if (!localStorage.getItem(KEYS.products)) save(KEYS.products, DEFAULT_PRODUCTS);
-    if (!localStorage.getItem(KEYS.messages)) save(KEYS.messages, DEFAULT_MESSAGES);
+    if (!localStorage.getItem(KEYS.orders)) save(KEYS.orders, []);
+    if (!localStorage.getItem(KEYS.messages)) save(KEYS.messages, []);
     if (!localStorage.getItem(KEYS.settings)) save(KEYS.settings, DEFAULT_SETTINGS);
   }
 
@@ -301,9 +180,10 @@
     orderSearch: '',
     measureSearch: '',
     unit: 'cm',
-    orders: load(KEYS.orders, DEFAULT_ORDERS),
-    products: load(KEYS.products, DEFAULT_PRODUCTS),
-    messages: load(KEYS.messages, DEFAULT_MESSAGES),
+    orders: [],
+    products: [],
+    messages: [],
+    admins: [],
     settings: load(KEYS.settings, DEFAULT_SETTINGS),
     activeOrderRef: null,
   };
@@ -1068,25 +948,87 @@
       toast('Settings saved.');
     });
 
-    // Reset demo data
-    document.getElementById('reset-demo-btn').addEventListener('click', () => {
-      state.orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
-      state.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
-      state.messages = JSON.parse(JSON.stringify(DEFAULT_MESSAGES));
-      state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-      save(KEYS.orders, state.orders);
-      save(KEYS.products, state.products);
-      save(KEYS.messages, state.messages);
-      save(KEYS.settings, state.settings);
-      renderAll();
-      toast('Demo data restored.');
+    // Refresh live data button
+    const refreshBtn = document.getElementById('refresh-live-btn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => {
+        if (state.liveAdmin) {
+          hydrateFromFirestore();
+          toast('Live data refreshed.');
+        } else {
+          toast('Sign in to refresh live Firebase data.');
+        }
+      });
+    }
+
+    // Create new admin/staff account
+    const createAdminForm = document.getElementById('create-admin-form');
+    if (createAdminForm) {
+      createAdminForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const statusEl = document.getElementById('create-admin-status');
+        const submitBtn = document.getElementById('create-admin-btn');
+        if (!state.liveAdmin) {
+          statusEl.textContent = 'Connect Firebase to create staff accounts.';
+          return;
+        }
+        const name = document.getElementById('new-admin-name').value.trim();
+        const email = document.getElementById('new-admin-email').value.trim();
+        const password = document.getElementById('new-admin-password').value;
+        const role = document.getElementById('new-admin-role').value;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating...';
+        statusEl.textContent = '';
+
+        try {
+          const created = await window.MaravoAdminBackend.createAdminAccount({
+            name,
+            email,
+            password,
+            role,
+          });
+          statusEl.style.color = 'var(--green)';
+          statusEl.textContent = `Account created for ${created.email}. They can sign in at /login.html.`;
+          createAdminForm.reset();
+          state.admins = await window.MaravoAdminBackend.listAdmins();
+          renderAdmins();
+          toast(`Admin account created for ${created.email}`);
+        } catch (err) {
+          statusEl.style.color = 'var(--crimson)';
+          statusEl.textContent = err?.message || 'Could not create account.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Create Admin Account';
+        }
+      });
+    }
+
+    // Remove admin access
+    document.body.addEventListener('click', async (e) => {
+      const rmBtn = e.target.closest('[data-remove-admin]');
+      if (!rmBtn || !state.liveAdmin) return;
+      const uid = rmBtn.dataset.removeAdmin;
+      if (uid === window.MaravoAdminBackend?.user?.uid) {
+        toast('You cannot remove your own active admin account.');
+        return;
+      }
+      try {
+        await window.MaravoAdminBackend.removeAdminAccess(uid);
+        state.admins = state.admins.filter((a) => a.uid !== uid);
+        renderAdmins();
+        toast('Admin access removed.');
+      } catch (err) {
+        toast(err?.message || 'Failed to remove access.');
+      }
     });
 
-    // Live sync if storefront saves in another tab
+    // Live sync if storefront saves in another tab (local mode only)
     window.addEventListener('storage', () => {
-      state.orders = load(KEYS.orders, DEFAULT_ORDERS);
-      state.products = load(KEYS.products, DEFAULT_PRODUCTS);
-      state.messages = load(KEYS.messages, DEFAULT_MESSAGES);
+      if (state.liveAdmin) return;
+      state.orders = load(KEYS.orders, []);
+      state.products = load(KEYS.products, []);
+      state.messages = load(KEYS.messages, []);
       renderAll();
     });
     // Sign out button (redirects to dedicated login.html)
@@ -1099,20 +1041,50 @@
     }
   }
 
+  function renderAdmins() {
+    const el = document.getElementById('admins-list');
+    if (!el) return;
+    if (!state.admins.length) {
+      el.innerHTML = `<div class="empty-state" style="padding: 1rem;">No admin accounts loaded yet.</div>`;
+      return;
+    }
+    const currentUid = window.MaravoAdminBackend?.user?.uid;
+    el.innerHTML = state.admins
+      .map(
+        (a) => `
+      <div class="msg-card" style="padding: 0.9rem 1.1rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <strong>${escapeHtml(a.name || a.email || 'Admin')}</strong>
+          ${a.uid === currentUid ? '<span class="status-badge status-badge--delivered" style="margin-left:0.4rem">You</span>' : ''}
+          <div class="client-sub">${escapeHtml(a.email || a.uid)} · Role: ${escapeHtml(a.role || 'admin')}</div>
+        </div>
+        ${
+          a.uid !== currentUid
+            ? `<button type="button" class="btn btn--danger-outline btn--sm" data-remove-admin="${escapeHtml(a.uid)}">Remove Access</button>`
+            : ''
+        }
+      </div>`
+      )
+      .join('');
+  }
+
   async function hydrateFromFirestore() {
     const api = window.MaravoAdminBackend;
     try {
-      const [orders, products, messages, settings] = await Promise.all([
+      const [orders, products, messages, settings, admins] = await Promise.all([
         api.loadCollection('orders', 'createdAt'),
         api.loadCollection('products'),
         api.loadCollection('messages', 'createdAt'),
         api.loadSettings(),
+        api.listAdmins(),
       ]);
       state.orders = orders;
-      state.products = products.length ? products : state.products;
+      state.products = products;
       state.messages = messages;
+      state.admins = admins;
       if (settings) state.settings = { ...state.settings, ...settings };
       renderAll();
+      renderAdmins();
     } catch (err) {
       console.error('Firestore admin load error:', err);
       toast('Check admin permissions in Firestore Rules.');
@@ -1129,9 +1101,13 @@
 
         if (!configured) {
           state.liveAdmin = false;
+          state.orders = load(KEYS.orders, []);
+          state.products = load(KEYS.products, DEFAULT_PRODUCTS);
+          state.messages = load(KEYS.messages, []);
           document.body.classList.remove('is-auth-pending');
-          if (noteEl) noteEl.textContent = 'Prototype · Stored in browser';
+          if (noteEl) noteEl.textContent = 'Local mode';
           if (outBtn) outBtn.hidden = true;
+          renderAll();
           return;
         }
 

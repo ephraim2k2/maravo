@@ -153,6 +153,53 @@ const AdminBackend = {
     const snap = await fsMod.getDoc(fsMod.doc(db, 'settings', 'store'));
     return snap.exists() ? snap.data() : null;
   },
+
+  async listAdmins() {
+    const { db, fsMod } = this.services;
+    const snap = await fsMod.getDocs(fsMod.collection(db, 'admins'));
+    return snap.docs.map((d) => {
+      const data = d.data();
+      if (data.createdAt?.toDate) data.createdAt = data.createdAt.toDate().toISOString();
+      return { uid: d.id, ...data };
+    });
+  },
+
+  /**
+   * Creates a new Firebase Auth account using an isolated secondary app
+   * instance so the currently signed-in superadmin stays logged in, then
+   * writes /admins/{uid} using the primary admin session.
+   */
+  async createAdminAccount({ name, email, password, role = 'admin' }) {
+    const { db, fsMod, authMod } = this.services;
+    const CDN = 'https://www.gstatic.com/firebasejs/11.0.2';
+    const [{ initializeApp, getApps }, { FIREBASE_CONFIG }] = await Promise.all([
+      import(`${CDN}/firebase-app.js`),
+      import('./firebase-config.js'),
+    ]);
+
+    const existing = getApps().find((a) => a.name === 'adminCreator');
+    const secondaryApp = existing || initializeApp(FIREBASE_CONFIG, 'adminCreator');
+    const secondaryAuth = authMod.getAuth(secondaryApp);
+
+    const cred = await authMod.createUserWithEmailAndPassword(secondaryAuth, email, password);
+    const newUid = cred.user.uid;
+    await authMod.signOut(secondaryAuth);
+
+    const safeRole = role === 'superadmin' ? 'superadmin' : 'admin';
+    await fsMod.setDoc(fsMod.doc(db, 'admins', newUid), {
+      name: String(name || '').trim().slice(0, 120),
+      email: String(email).trim().slice(0, 200),
+      role: safeRole,
+      createdAt: fsMod.serverTimestamp(),
+    });
+
+    return { uid: newUid, name, email, role: safeRole };
+  },
+
+  async removeAdminAccess(uid) {
+    const { db, fsMod } = this.services;
+    await fsMod.deleteDoc(fsMod.doc(db, 'admins', uid));
+  },
 };
 
 window.MaravoAdminBackend = AdminBackend;

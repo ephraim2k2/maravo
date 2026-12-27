@@ -123,7 +123,7 @@
               <div class="kpi-card">
                 <div class="kpi-card__label">Total Revenue</div>
                 <div class="kpi-card__val" id="kpi-revenue">₦0</div>
-                <div class="kpi-card__meta" id="kpi-revenue-meta">Across active &amp; delivered orders</div>
+                <div class="kpi-card__meta" id="kpi-revenue-meta">Across live orders</div>
               </div>
               <div class="kpi-card">
                 <div class="kpi-card__label">Pending Orders</div>
@@ -294,8 +294,45 @@
                   </p>
                   <div class="settings-data__btns">
                     <button type="button" class="btn btn--outline" id="export-csv-btn-2">Export Orders CSV</button>
-                    <button type="button" class="btn btn--danger-outline" id="reset-demo-btn">Reset Demo Data</button>
+                    <button type="button" class="btn btn--outline" id="refresh-live-btn">Refresh Live Data</button>
                   </div>
+                </div>
+              </div>
+
+              <div class="panel" id="team-panel" style="grid-column: 1 / -1;">
+                <div class="panel__head">
+                  <h2 class="panel__title">Admin Accounts &amp; Staff Access</h2>
+                </div>
+                <div class="settings-data">
+                  <p>
+                    Create another login account for a tailor or manager to access this dashboard. They can sign in immediately at <strong>/login.html</strong>.
+                  </p>
+                  <form id="create-admin-form" class="form-grid" style="padding: 0 0 1.25rem; border-bottom: 1px solid var(--rule); margin-bottom: 1.25rem;">
+                    <div class="field">
+                      <label for="new-admin-name">Full Name</label>
+                      <input id="new-admin-name" type="text" required placeholder="e.g. Tunde Tailor" />
+                    </div>
+                    <div class="field">
+                      <label for="new-admin-email">Email Address</label>
+                      <input id="new-admin-email" type="email" required placeholder="staff@maravo.com" />
+                    </div>
+                    <div class="field">
+                      <label for="new-admin-password">Temporary Password (min 6 chars)</label>
+                      <input id="new-admin-password" type="password" minlength="6" required placeholder="Strong password" />
+                    </div>
+                    <div class="field">
+                      <label for="new-admin-role">Role</label>
+                      <select id="new-admin-role">
+                        <option value="admin">Admin (Staff)</option>
+                        <option value="superadmin">Superadmin (Owner)</option>
+                      </select>
+                    </div>
+                    <div class="field field--full" style="display:flex; flex-direction:row; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+                      <button type="submit" class="btn btn--primary" id="create-admin-btn">Create Admin Account</button>
+                      <span id="create-admin-status" class="mono muted"></span>
+                    </div>
+                  </form>
+                  <div id="admins-list" class="messages-list"></div>
                 </div>
               </div>
             </div>
