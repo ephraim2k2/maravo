@@ -762,6 +762,12 @@
         if (p) {
           p.active = p.active === false;
           save(KEYS.products, state.products);
+          if (state.liveAdmin) {
+            window.MaravoAdminBackend.saveProduct({ ...p }).catch((err) => {
+              console.warn('Firestore product toggle failed:', err);
+              toast('Could not update product in Firestore.');
+            });
+          }
           renderProducts();
           toast(p.active ? `${p.name} is now visible` : `${p.name} hidden from storefront`);
         }
@@ -773,6 +779,12 @@
         const id = delProd.dataset.deleteProduct;
         state.products = state.products.filter((x) => x.id !== id);
         save(KEYS.products, state.products);
+        if (state.liveAdmin) {
+          window.MaravoAdminBackend.deleteDocById('products', id).catch((err) => {
+            console.warn('Firestore product delete failed:', err);
+            toast('Could not delete product from Firestore.');
+          });
+        }
         renderAll();
         toast('Product removed.');
         return;
@@ -792,6 +804,11 @@
         if (m) {
           m.read = !m.read;
           save(KEYS.messages, state.messages);
+          if (state.liveAdmin) {
+            window.MaravoAdminBackend.toggleMessageRead(m.id, m.read).catch((err) => {
+              console.warn('Firestore message update failed:', err);
+            });
+          }
           syncNavBadges();
           renderMessages();
         }
@@ -800,8 +817,14 @@
 
       const delMsg = e.target.closest('[data-delete-msg]');
       if (delMsg) {
-        state.messages = state.messages.filter((x) => x.id !== delMsg.dataset.deleteMsg);
+        const msgId = delMsg.dataset.deleteMsg;
+        state.messages = state.messages.filter((x) => x.id !== msgId);
         save(KEYS.messages, state.messages);
+        if (state.liveAdmin) {
+          window.MaravoAdminBackend.deleteDocById('messages', msgId).catch((err) => {
+            console.warn('Firestore message delete failed:', err);
+          });
+        }
         syncNavBadges();
         renderMessages();
         toast('Message deleted.');
@@ -811,8 +834,14 @@
     // Delete order in modal
     document.getElementById('od-delete-btn').addEventListener('click', () => {
       if (!state.activeOrderRef) return;
-      state.orders = state.orders.filter((o) => o.ref !== state.activeOrderRef);
+      const ref = state.activeOrderRef;
+      state.orders = state.orders.filter((o) => o.ref !== ref);
       save(KEYS.orders, state.orders);
+      if (state.liveAdmin) {
+        window.MaravoAdminBackend.deleteDocById('orders', ref).catch((err) => {
+          console.warn('Firestore order delete failed:', err);
+        });
+      }
       document.getElementById('order-dialog').close();
       renderAll();
       toast('Order deleted.');
