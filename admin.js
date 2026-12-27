@@ -1089,28 +1089,12 @@
       state.messages = load(KEYS.messages, DEFAULT_MESSAGES);
       renderAll();
     });
-    // Sign out button (visible only in live Firebase mode)
+    // Sign out button (redirects to dedicated login.html)
     const signOutBtn = document.getElementById('admin-signout-btn');
     if (signOutBtn) {
-      signOutBtn.addEventListener('click', () => window.MaravoAdminBackend?.signOut());
-    }
-
-    // Admin Firebase Auth sign-in form
-    const authForm = document.getElementById('auth-form');
-    if (authForm) {
-      authForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const errEl = document.getElementById('auth-error');
-        errEl.textContent = '';
-        try {
-          await window.MaravoAdminBackend.signIn(
-            document.getElementById('auth-email').value.trim(),
-            document.getElementById('auth-password').value
-          );
-          document.getElementById('auth-dialog').close();
-        } catch (err) {
-          errEl.textContent = err.message || 'Sign-in failed.';
-        }
+      signOutBtn.addEventListener('click', async () => {
+        await window.MaravoAdminBackend?.signOut();
+        window.location.replace('login.html');
       });
     }
   }
@@ -1139,14 +1123,13 @@
     const api = window.MaravoAdminBackend;
     if (!api) return;
     api.init({
-      onAuthChange: ({ configured, user, error }) => {
+      onAuthChange: ({ configured, user }) => {
         const noteEl = document.getElementById('admin-mode-note');
         const outBtn = document.getElementById('admin-signout-btn');
-        const authDialog = document.getElementById('auth-dialog');
-        const authErr = document.getElementById('auth-error');
 
         if (!configured) {
           state.liveAdmin = false;
+          document.body.classList.remove('is-auth-pending');
           if (noteEl) noteEl.textContent = 'Prototype · Stored in browser';
           if (outBtn) outBtn.hidden = true;
           return;
@@ -1154,18 +1137,14 @@
 
         if (!user) {
           state.liveAdmin = false;
-          if (noteEl) noteEl.textContent = 'Sign in required';
-          if (outBtn) outBtn.hidden = true;
-          if (authErr && error) authErr.textContent = error;
-          if (authDialog && !authDialog.open) authDialog.showModal();
+          window.location.replace('login.html');
           return;
         }
 
         state.liveAdmin = true;
-        if (authErr) authErr.textContent = '';
+        document.body.classList.remove('is-auth-pending');
         if (noteEl) noteEl.textContent = `Live · ${user.email}`;
         if (outBtn) outBtn.hidden = false;
-        if (authDialog?.open) authDialog.close();
         hydrateFromFirestore();
       },
     });

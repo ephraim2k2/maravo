@@ -92,6 +92,15 @@ a {
   text-align: right;
 }
 
+/* Hide admin workspace until auth check succeeds (prevents peeking/flashing) */
+body.is-auth-pending .admin-shell {
+  display: none;
+}
+
+body.is-auth-pending {
+  background: var(--charcoal);
+}
+
 /* ==========================================================================
    Shell Layout
    ========================================================================== */

@@ -15,7 +15,7 @@
     />
     <link rel="stylesheet" href="admin.css" />
   </head>
-  <body>
+  <body class="is-auth-pending">
     <div class="admin-shell">
       <!-- Sidebar Navigation -->
       <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
@@ -390,35 +390,6 @@
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-    <!-- Admin Sign-In Gate (shown only when Firebase Auth is configured) -->
-    <dialog id="auth-dialog" class="admin-dialog" aria-labelledby="auth-title">
-      <form id="auth-form">
-        <div class="admin-dialog__head">
-          <div>
-            <div class="mono muted">Maravo Admin</div>
-            <h2 class="admin-dialog__title" id="auth-title">Sign In</h2>
-          </div>
-        </div>
-        <div class="admin-dialog__body">
-          <div class="form-grid">
-            <div class="field field--full">
-              <label for="auth-email">Admin Email</label>
-              <input id="auth-email" type="email" required autocomplete="username" placeholder="admin@maravo.com" />
-            </div>
-            <div class="field field--full">
-              <label for="auth-password">Password</label>
-              <input id="auth-password" type="password" required autocomplete="current-password" placeholder="••••••••" />
-            </div>
-          </div>
-          <div id="auth-error" class="mono" style="color: var(--crimson); margin-top: 0.75rem; min-height: 1.2em;"></div>
-        </div>
-        <div class="admin-dialog__foot">
-          <a href="index.html" class="btn btn--outline">Back to Store</a>
-          <button type="submit" class="btn btn--primary">Sign In</button>
-        </div>
-      </form>
-    </dialog>
 
     <script type="module" src="admin-backend.js"></script>
     <script src="admin.js" defer></script>
