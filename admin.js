@@ -882,12 +882,34 @@
       const file = fileInput?.files?.[0];
 
       if (file) {
+        const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+        if (!allowed.includes(file.type)) {
+          toast('Only JPG, PNG, WebP, or AVIF images are allowed.');
+          return;
+        }
         saveBtn.disabled = true;
-        saveBtn.textContent = state.liveAdmin ? 'Uploading...' : 'Processing...';
+        saveBtn.textContent = 'Uploading...';
         try {
-          imagePath = state.liveAdmin
-            ? await window.MaravoAdminBackend.uploadProductImage(file, code)
-            : await compressImageToDataUrl(file, 840, 0.78);
+          if (state.liveAdmin) {
+            try {
+              imagePath = await window.MaravoAdminBackend.uploadProductImage(file, code);
+            } catch (storageErr) {
+              // Fallback for Spark plan (when Firebase Storage isn't enabled yet):
+              // compress to a compact WebP data URL stored directly in Firestore.
+              console.warn('Storage unavailable, falling back to compressed image:', storageErr);
+              imagePath = await compressImageToDataUrl(file, 720, 0.72);
+            }
+          } else {
+            imagePath = await compressImageToDataUrl(file, 720, 0.72);
+          }
+
+          // Guard against oversized Firestore documents
+          if (imagePath.startsWith('data:image/') && imagePath.length > 440000) {
+            imagePath = await compressImageToDataUrl(file, 540, 0.6);
+          }
+          if (imagePath.startsWith('data:image/') && imagePath.length > 440000) {
+            throw new Error('Image is too large even after compression. Try a smaller photo.');
+          }
         } catch (err) {
           toast(`Upload failed: ${err.message}`);
           saveBtn.disabled = false;
@@ -915,14 +937,29 @@
         active: document.getElementById('pf-active').checked,
       };
 
-      const saved = save(
+      if (state.liveAdmin) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+        try {
+          await window.MaravoAdminBackend.saveProduct(payload);
+        } catch (err) {
+          console.error('Firestore product save failed:', err);
+          toast(`Could not save product: ${err.message}`);
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save Product';
+          return;
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save Product';
+        }
+      }
+
+      save(
         KEYS.products,
         id
           ? state.products.map((x) => (x.id === id ? { ...x, ...payload } : x))
           : [payload, ...state.products]
       );
-
-      if (!saved) return;
 
       if (id) {
         const idx = state.products.findIndex((x) => x.id === id);
@@ -933,11 +970,6 @@
         toast('New product added.');
       }
 
-      if (state.liveAdmin) {
-        window.MaravoAdminBackend.saveProduct(payload).catch((err) => {
-          console.warn('Firestore product save failed:', err);
-        });
-      }
       if (fileInput) fileInput.value = '';
       document.getElementById('product-dialog').close();
       renderAll();

@@ -178,20 +178,28 @@ service cloud.firestore {
     }
 
     // Reject javascript: and data:text schemes (and path traversal); allow relative images/,
-    // https://, localhost, and safe raster data:image/ URIs within the 500-char limit.
+    // https://, and localhost URLs up to 500 chars, plus safe raster base64 data:image/ URIs
+    // (png/jpeg/jpg/webp only — no svg+xml) up to 450,000 chars.
     function isValidImageUrl(url) {
       return url is string &&
-        url.size() <= 500 &&
         !url.matches("(?i).*javascript:.*") &&
         !url.matches("(?i).*data:text.*") &&
         !url.matches(".*\\.\\..*") &&
         (
-          url == '' ||
-          url.matches("^images/.*") ||
-          url.matches("^https://.*") ||
-          url.matches("^http://localhost(:[0-9]+)?(/.*)?$") ||
-          url.matches("^http://127\\.0\\.0\\.1(:[0-9]+)?(/.*)?$") ||
-          url.matches("^data:image/(png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$")
+          (
+            url.size() <= 500 &&
+            (
+              url == '' ||
+              url.matches("^images/.*") ||
+              url.matches("^https://.*") ||
+              url.matches("^http://localhost(:[0-9]+)?(/.*)?$") ||
+              url.matches("^http://127\\.0\\.0\\.1(:[0-9]+)?(/.*)?$")
+            )
+          ) ||
+          (
+            url.size() <= 450000 &&
+            url.matches("^data:image/(png|jpeg|jpg|webp);base64,[a-zA-Z0-9+/=]+$")
+          )
         );
     }
 
